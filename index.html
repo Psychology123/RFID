@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RFID WebSocket客户端</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="background-gradient"></div>
+    <div class="background-circles">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+                    </svg>
+                </div>
+                <h1 class="header-title">RFID 管理系统</h1>
+                <p class="header-subtitle">身份+试剂+权限实时识别</p>
+            </div>
+        </header>
+
+        <!-- 连接配置区域 -->
+        <section class="card connection-section">
+            <div class="card-header">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <h2 class="card-title">服务器连接</h2>
+            </div>
+            <div class="connection-form">
+                <div class="input-group">
+                    <div class="form-group">
+                        <label for="serverHost" class="form-label">服务器地址</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                                <path d="M8 21h8M12 17v4"/>
+                            </svg>
+                            <input type="text" id="serverHost" class="form-input" placeholder="localhost 或 192.168.1.100">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="serverPort" class="form-label">端口</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
+                            </svg>
+                            <input type="number" id="serverPort" class="form-input" placeholder="8080" min="1" max="65535">
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="connectBtn" class="btn btn-primary">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        连接服务器
+                    </button>
+                    <button id="disconnectBtn" class="btn btn-danger" disabled>
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                        断开连接
+                    </button>
+                </div>
+                <div class="status-bar">
+                    <div class="status-indicator">
+                        <span class="status-dot" id="statusDot"></span>
+                        <span class="status-label">连接状态</span>
+                    </div>
+                    <span id="connectionStatus" class="status-text status-disconnected">未连接</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 消息发送区域 -->
+        <section class="card message-section">
+            <div class="card-header">
+                <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <h2 class="card-title">发送消息</h2>
+            </div>
+            <div class="message-form">
+                <div class="form-group">
+                    <label for="messageInput" class="form-label">消息内容</label>
+                    <div class="textarea-wrapper">
+                        <textarea id="messageInput" class="form-textarea" rows="4" placeholder="输入要发送的RFID数据..."></textarea>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="sendBtn" class="btn btn-success" disabled>
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                        </svg>
+                        发送消息
+                    </button>
+                    <button id="clearInputBtn" class="btn btn-secondary">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        清空
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 统计信息 -->
+        <section class="card stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-sent">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-label">已发送</span>
+                        <span id="sentCount" class="stat-value">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-received">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-label">已接收</span>
+                        <span id="receivedCount" class="stat-value">0</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-time">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <span class="stat-label">连接时长</span>
+                        <span id="connectionTime" class="stat-value">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 消息日志区域 -->
+        <section class="card log-section">
+            <div class="card-header">
+                <div class="card-header-left">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 2v6h6M16 13H8m8 4H8m2-8H8"/>
+                    </svg>
+                    <h2 class="card-title">消息日志</h2>
+                </div>
+                <button id="clearLogBtn" class="btn btn-icon-only">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="messageLog" class="message-log">
+                <div class="log-empty">
+                    <svg class="log-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 2v6h6M16 13H8m8 4H8m2-8H8"/>
+                    </svg>
+                    <p>暂无消息日志</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
